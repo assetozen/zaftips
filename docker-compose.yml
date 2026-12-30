@@ -1,0 +1,31 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: zaftips-postgres
+    environment:
+      POSTGRES_DB: zaftips
+      POSTGRES_USER: zaftips_user
+      POSTGRES_PASSWORD: zaftips_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - zaftips_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zaftips_user -d zaftips"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: zaftips-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - zaftips_ollama:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  zaftips_pgdata:
+  zaftips_ollama:
